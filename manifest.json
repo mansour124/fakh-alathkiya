@@ -1,0 +1,16 @@
+{
+  "name": "فخ الأذكياء",
+  "short_name": "فخ الأذكياء",
+  "start_url": "/fakh-alathkiya/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#0f3460",
+  "description": "لعبة ألغاز وتحديات ذكية لاختبار التفكير والذكاء - 30 مرحلة.",
+  "icons": [
+    {
+      "src": "https://mansour124.github.io/fakh-alathkiya/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
