@@ -1,1 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فخ الأذكياء</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .card {
+      background: #0f3460;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    h1 { margin-top: 0; color: #e94560; font-size: 1.8rem; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #a8b2d1;
+      margin-bottom: 20px;
+    }
+    .question {
+      font-size: 1.2rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      min-height: 60px;
+    }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    button {
+      background: #1a1a2e;
+      color: #fff;
+      border: 2px solid #e94560;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover { background: #e94560; }
+    .correct { background: #2ecc71 !important; border-color: #2ecc71 !important; }
+    .wrong { background: #e74c3c !important; border-color: #e74c3c !important; }
+    #feedback { margin-top: 15px; font-weight: bold; min-height: 24px; }
+    #restart-btn { margin-top: 15px; width: 100%; background: #e94560; display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>فخ الأذكياء</h1>
+    <div class="meta">
+      <span id="level">المرحلة: 1 / 5</span>
+      <span id="score">النقاط: 0</span>
+    </div>
+    <div id="question" class="question"></div>
+    <div id="options" class="options"></div>
+    <div id="feedback"></div>
+    <button id="restart-btn" onclick="startGame()">إعادة اللعب</button>
+  </div>
 
+  <script>
+    const puzzles = [
+      {
+        q: "إذا كان اليوم الذي قبل أمس هو الأحد، فما هو اليوم؟",
+        options: ["الثلاثاء", "الإثنين", "الأربعاء", "الخميس"],
+        answer: 0
+      },
+      {
+        q: "ما هو الشيء الذي كلما أخذت منه كَبُر؟",
+        options: ["العمر", "الحفرة", "الظل", "الساعة"],
+        answer: 1
+      },
+      {
+        q: "أب وأم لديهما 4 أبناء، ولكل ابن أخت واحدة، كم عدد أفراد العائلة؟",
+        options: ["10", "7", "6", "8"],
+        answer: 1
+      },
+      {
+        q: "تسبق المتسابق في المركز الثاني، ففي أي مركز أصبحت؟",
+        options: ["الأول", "الثاني", "الثالث", "الأخير"],
+        answer: 1
+      },
+      {
+        q: "ما هو العدد الذي إذا ضربته في نفسه ثم أضفت إليه 5 أصبح 30؟",
+        options: ["4", "5", "6", "3"],
+        answer: 1
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let locked = false;
+
+    const qEl = document.getElementById("question");
+    const optEl = document.getElementById("options");
+    const lvlEl = document.getElementById("level");
+    const scoreEl = document.getElementById("score");
+    const fbEl = document.getElementById("feedback");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function loadPuzzle() {
+      locked = false;
+      fbEl.textContent = "";
+      const p = puzzles[current];
+      lvlEl.textContent = `المرحلة: ${current + 1} / ${puzzles.length}`;
+      scoreEl.textContent = `النقاط: ${score}`;
+      qEl.textContent = p.q;
+      optEl.innerHTML = "";
+      p.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(i, btn);
+        optEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(index, btn) {
+      if (locked) return;
+      locked = true;
+      const p = puzzles[current];
+      if (index === p.answer) {
+        btn.classList.add("correct");
+        score += 10;
+        fbEl.textContent = "إجابة صحيحة! أحسنت.";
+      } else {
+        btn.classList.add("wrong");
+        optEl.children[p.answer].classList.add("correct");
+        fbEl.textContent = "وقعت في الفخ! الإجابة الصحيحة موضحة بالأخضر.";
+      }
+      scoreEl.textContent = `النقاط: ${score}`;
+      setTimeout(() => {
+        current++;
+        if (current < puzzles.length) {
+          loadPuzzle();
+        } else {
+          qEl.textContent = `انتهت اللعبة! نتيجتك النهائية: ${score} من ${puzzles.length * 10}`;
+          optEl.innerHTML = "";
+          fbEl.textContent = "";
+          restartBtn.style.display = "block";
+        }
+      }, 1400);
+    }
+
+    function startGame() {
+      current = 0;
+      score = 0;
+      restartBtn.style.display = "none";
+      loadPuzzle();
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
